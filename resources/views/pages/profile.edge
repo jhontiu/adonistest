@@ -1,0 +1,149 @@
+@component('layouts/app', { title: 'My Profile', subtitle: 'Manage your account details and password' })
+  @slot('content')
+    <div class="max-w-2xl space-y-6">
+
+      {{-- Avatar card --}}
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <div class="flex items-center gap-5">
+          <div class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold shrink-0 {{ user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' }}">
+            {{ (user.fullName ?? user.email).charAt(0).toUpperCase() }}
+          </div>
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900">{{ user.fullName ?? 'No name set' }}</h2>
+            <p class="text-sm text-gray-500">{{ user.email }}</p>
+            <span class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium {{ user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-700' }}">
+              @if(user.role === 'admin')
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                Admin
+              @else
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                User
+              @end
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {{-- Edit form --}}
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100">
+          <h3 class="text-base font-semibold text-gray-900">Account information</h3>
+        </div>
+
+        <form action="/profile?_method=PUT" method="POST" class="p-6 space-y-5">
+          {{ csrfField() }}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1.5">Full name</label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                value="{{ old('fullName', user.fullName ?? '') }}"
+                placeholder="Jane Doe"
+                class="w-full px-4 py-2.5 border {{ flashMessages.has('inputErrorsBag.fullName') ? 'border-red-400 bg-red-50' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              @if(flashMessages.has('inputErrorsBag.fullName'))
+                <p class="mt-1 text-xs text-red-600">{{ flashMessages.get('inputErrorsBag.fullName') }}</p>
+              @end
+            </div>
+
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ old('email', user.email) }}"
+                class="w-full px-4 py-2.5 border {{ flashMessages.has('inputErrorsBag.email') ? 'border-red-400 bg-red-50' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              @if(flashMessages.has('inputErrorsBag.email'))
+                <p class="mt-1 text-xs text-red-600">{{ flashMessages.get('inputErrorsBag.email') }}</p>
+              @end
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-gray-100">
+            <p class="text-sm font-medium text-gray-700 mb-3">Change password <span class="text-gray-400 font-normal">(leave blank to keep current)</span></p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="currentPassword" class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wider">Current</label>
+                <input
+                  type="password"
+                  id="currentPassword"
+                  name="currentPassword"
+                  placeholder="••••••••"
+                  class="w-full px-4 py-2.5 border {{ flashMessages.has('inputErrorsBag.currentPassword') ? 'border-red-400 bg-red-50' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                @if(flashMessages.has('inputErrorsBag.currentPassword'))
+                  <p class="mt-1 text-xs text-red-600">{{ flashMessages.get('inputErrorsBag.currentPassword') }}</p>
+                @end
+              </div>
+
+              <div>
+                <label for="password" class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wider">New</label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Min. 8 characters"
+                  class="w-full px-4 py-2.5 border {{ flashMessages.has('inputErrorsBag.password') ? 'border-red-400 bg-red-50' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+                @if(flashMessages.has('inputErrorsBag.password'))
+                  <p class="mt-1 text-xs text-red-600">{{ flashMessages.get('inputErrorsBag.password') }}</p>
+                @end
+              </div>
+
+              <div>
+                <label for="password_confirmation" class="block text-xs font-medium text-gray-500 mb-1.5 uppercase tracking-wider">Confirm</label>
+                <input
+                  type="password"
+                  id="password_confirmation"
+                  name="password_confirmation"
+                  placeholder="••••••••"
+                  class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition-colors shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {{-- Account info --}}
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="px-6 py-4 border-b border-gray-100">
+          <h3 class="text-base font-semibold text-gray-900">Account details</h3>
+        </div>
+        <dl class="px-6 py-4 divide-y divide-gray-100">
+          <div class="flex items-center justify-between py-3">
+            <dt class="text-sm text-gray-500">Member since</dt>
+            <dd class="text-sm font-medium text-gray-900">{{ user.createdAt.toFormat('MMMM dd, yyyy') }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-3">
+            <dt class="text-sm text-gray-500">Role</dt>
+            <dd class="text-sm font-medium text-gray-900 capitalize">{{ user.role }}</dd>
+          </div>
+          <div class="flex items-center justify-between py-3">
+            <dt class="text-sm text-gray-500">User ID</dt>
+            <dd class="text-sm font-mono text-gray-400">#{{ user.id }}</dd>
+          </div>
+        </dl>
+      </div>
+
+    </div>
+  @end
+@end

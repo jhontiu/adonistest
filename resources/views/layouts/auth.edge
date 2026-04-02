@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title ?? 'Authentication' }} — AdonisApp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full bg-gradient-to-br from-gray-900 via-blue-950 to-gray-900">
+  <div class="min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md">
+      {{-- Logo --}}
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 bg-blue-600 rounded-2xl shadow-lg mb-4">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-white">AdonisApp</h1>
+        <p class="text-blue-300 text-sm mt-1">Professional Dashboard</p>
+      </div>
+
+      {{-- Card --}}
+      <div class="bg-white rounded-2xl shadow-2xl p-8">
+        {{{ await $slots.content() }}}
+      </div>
+
+      {{-- Footer --}}
+      <p class="text-center text-gray-500 text-xs mt-6">
+        &copy; {{ new Date().getFullYear() }} AdonisApp. All rights reserved.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
